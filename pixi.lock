@@ -1240,4 +1240,4 @@ packages:
   - fsspec ; extra == 'fsspec'
   - orjson ; extra == 'speedups'
   - pydantic>=2.0.0,<3.0.0 ; extra == 'validate'
-  requires_python: '>=3.11'
+  requires_python: '>=3.12'
