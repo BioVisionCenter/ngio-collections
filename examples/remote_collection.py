@@ -1,6 +1,6 @@
 """A local collection pointing at a *remote* image: the `http` path deviation.
 
-RFC-8 revision 2 makes only `relative` a core path format and defers `absolute`
+RFC-8 v2 makes only `relative` a core path format and defers `absolute`
 and `http` to a sub-RFC. This package deliberately resolves all three, so a
 collection can reference existing data (a published image, remote arrays) with
 nothing copied. Strict conformance is one flag away: `formats=CORE_FORMATS`

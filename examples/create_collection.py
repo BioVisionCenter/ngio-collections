@@ -10,7 +10,7 @@ declaring entry, a stub carrying the same id) and the collection links it with
 `nested_collections.py`). This is the one example that assembles a multiscale by hand;
 the others import a ready-made image from `_images.py`.
 
-The multiscale layout follows RFC-8 revision 2: a physical coordinate system,
+The multiscale layout follows RFC-8 v2: a physical coordinate system,
 one `array` object per level in `data` (each locating its array by `path`; the
 lower levels state how they were downsampled from the full-resolution array)
 and a node-level `scale` transformation into the physical system. Array objects
@@ -40,8 +40,8 @@ def build_multiscale(ms_id: str, cs_id: str, name: str, levels: int = 2) -> ngc.
     physical = ngc.CoordinateSystem(id=cs_id, name="physical", axes=axes_czyx())
     to_physical = ngc.ScaleTransformation(
         scale=[1, 0.5, 0.1, 0.1],  # full-resolution voxel size, the spec's values
-        input=ngc.ReferenceObj(type="multiscale", ref=ms_id),
-        output=ngc.ReferenceObj(type="coordinate_system", ref=cs_id),
+        input=ms_id,
+        output=cs_id,
     )
     arrays = [
         ngc.MultiscaleArray(
@@ -101,7 +101,7 @@ def main() -> None:
                 input=ngc.ReferenceObj(
                     type="coordinate_system", ref=cs, path=ngc.ZarrPath(href=href)
                 ),
-                output=ngc.ReferenceObj(type="coordinate_system", ref=uid(5)),
+                output=uid(5),
             )
             for cs, href in ((uid(0x20), "./raw"), (uid(0x21), "./nuclei"))
         ],

@@ -165,6 +165,17 @@ def test_node_fields_allowed() -> None:
     assert "attributes" in str(error)
     assert "node_fields_allowed" in _names(multiscale(4).set_field("datasets", []))
     assert "node_fields_allowed" not in _names(multiscale(4))
+    # a collection carries `nodes` or `path`
+    (error,) = [
+        e
+        for e in _wrap(NodeRecord(type="collection", id=mk(1))).validate(
+            CORE_VALIDATORS
+        )
+        if e.validator == "node_fields_allowed"
+    ]
+    assert "neither" in str(error)
+    assert "node_fields_allowed" not in _names(collection(1))
+    assert "node_fields_allowed" not in _names(external(2, "./c", "collection"))
 
 
 def test_multiscale_is_complete() -> None:
@@ -239,11 +250,31 @@ def test_references_resolve() -> None:
                     ref=mk(0x20),
                     path=ngc.ZarrPath(href="./raw"),
                 ),
-                output=ngc.ReferenceObj(type="coordinate_system", ref=mk(5)),
+                output=mk(5),
             )
         ],
     )
     assert "references_resolve" not in _names(collection(1, traits=[scene]))
+
+    def with_ends(**ends: object) -> ngc.Node:
+        (transform,) = scene.model_dump(mode="json", exclude_none=True)[
+            "coordinateTransformations"
+        ]
+        data = scene.model_dump(mode="json", exclude_none=True)
+        data["coordinateTransformations"] = [{**transform, **ends}]
+        return collection(1, traits=[data])
+
+    # a bare string is typed by its field: here a coordinate system of this document
+    assert "references_resolve" in _names(with_ends(output=mk(0x99)))
+    assert "references_resolve" in _names(
+        with_ends(output=mk(1))
+    )  # a node, not a system
+    typed = {"type": "coordinate_system", "ref": mk(5)}
+    assert "references_resolve" not in _names(with_ends(output=typed))
+    # scene transformations run between coordinate systems
+    assert "references_resolve" in _names(
+        with_ends(input={"type": "multiscale", "ref": mk(5)})
+    )
 
 
 async def test_extension_types_declared(revision_store) -> None:
@@ -430,7 +461,7 @@ def test_multiscale_transformations_wellformed() -> None:
     own = {"type": "multiscale", "ref": mk(4)}
     physical = {"type": "coordinate_system", "ref": cs_id(4)}
 
-    def mapped(source: dict, target: dict) -> ngc.Node:
+    def mapped(source: dict | str, target: dict | str) -> ngc.Node:
         transform = {
             "type": "scale",
             "scale": [0.5, 0.5],
@@ -439,8 +470,11 @@ def test_multiscale_transformations_wellformed() -> None:
         }
         return multiscale(4).set_field("coordinateTransformations", [transform])
 
-    assert _names(multiscale(4), CORE_VALIDATORS) == []
-    assert _names(mapped(own, physical), CORE_VALIDATORS) == []
+    assert _names(multiscale(4), CORE_VALIDATORS) == []  # bare-string references
+    assert _names(mapped(own, physical), CORE_VALIDATORS) == []  # typed objects
+    assert _names(mapped(mk(4), physical), CORE_VALIDATORS) == []
+    assert name in _names(mapped(cs_id(4), cs_id(4)))
+    assert name in _names(mapped(mk(4), mk(4)))
     # the input is the multiscale itself: arrays have no id to point at
     assert name in _names(mapped(physical, physical))
     assert name in _names(mapped({"type": "array", "ref": "s0"}, physical))

@@ -1,6 +1,6 @@
 """RECOMMENDED validators: the rules of the revision's recommended-tier traits.
 
-HCS and labels are deferred to sub-RFCs (RFC-8 revision 2, "Future
+HCS and labels are deferred to sub-RFCs (RFC-8 v2, "Future
 possibilities"), so these encode the rules the provisional traits imply and
 their `applies_to` constraint:
 
@@ -97,9 +97,9 @@ def _check_scales(
         if not isinstance(transform, ScaleTransformation) or transform.scale is None:
             continue
         ref = transform.output or transform.input
-        if ref is None or ref.path is not None:
+        if ref is None or (not isinstance(ref, str) and ref.path is not None):
             continue
-        system = by_id.get(ref.ref)
+        system = by_id.get(ref if isinstance(ref, str) else ref.ref)
         if system is None:
             continue  # a dangling reference is `references_resolve`'s concern
         if len(transform.scale) != len(system.axes):

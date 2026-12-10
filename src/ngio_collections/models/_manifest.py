@@ -1,6 +1,6 @@
 """Extension manifest models: the per-document declaration of URI-typed extensions.
 
-RFC-8 revision 2 identifies extension node types and traits by URI and
+RFC-8 v2 identifies extension node types and traits by URI and
 requires every extension a document uses to be declared in an
 `extensionManifest` under the `ome` key, so a reader can list the extensions
 and their schemas without a central registry. An entry is

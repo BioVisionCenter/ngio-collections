@@ -1,6 +1,6 @@
 """The process-wide extension registry behind `extensionManifest` derivation.
 
-RFC-8 revision 2 requires every extension a document uses to be declared
+RFC-8 v2 requires every extension a document uses to be declared
 in that document's `extensionManifest`. Rather than asking callers to assemble
 the manifest by hand on every write, the API derives it: each URI-typed node or
 trait type a document uses is matched against the entries registered here (plus

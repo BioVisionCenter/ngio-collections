@@ -33,6 +33,8 @@ def test_construction_mints_ids_and_types_handles() -> None:
     assert ngc.new_node("collection", id="img").id == "img"  # any id string
     with pytest.raises(ValueError):
         ngc.new_node("collection", id="img/0")  # not a valid id
+    with pytest.raises(ValueError, match="name"):
+        ngc.new_collection(name="")  # a name, when given, is non-empty
 
 
 def test_walk_find_and_find_by_name_are_subtree_scoped() -> None:
@@ -86,7 +88,8 @@ def test_multiscale_handle_exposes_fields() -> None:
     assert "id" not in ms.fields["data"][0]  # arrays are not declarations
     assert ms.coordinate_system(mk(99)) is None
     (to_physical,) = ms.coordinate_transformations
-    assert to_physical.input == ngc.ReferenceObj(type="multiscale", ref=ms.id)
+    assert to_physical.input == ms.id  # same-document references are bare ids
+    assert ms.fields["coordinateTransformations"][0]["output"] == mk(0x1004)
     edited = ms.set_arrays(ms.arrays[:1])
     assert len(edited.arrays) == 1 and len(ms.arrays) == 3
     assert set(ms.fields) == {"coordinateSystems", "coordinateTransformations", "data"}
@@ -95,8 +98,8 @@ def test_multiscale_handle_exposes_fields() -> None:
         [
             ngc.ScaleTransformation(
                 scale=[1.0, 0.1, 0.1],
-                input=ngc.ReferenceObj(type="multiscale", ref=ms.id),
-                output=ngc.ReferenceObj(type="coordinate_system", ref=mk(0x1004)),
+                input=ms.id,
+                output=mk(0x1004),
             )
         ]
     )

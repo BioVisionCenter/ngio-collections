@@ -1,6 +1,6 @@
 """PROVISIONAL traits: HCS (`plate`, `well`, `acquisition`) and `labels`.
 
-RFC-8 revision 2 defers HCS and labels to sub-RFCs that do not exist yet,
+RFC-8 v2 defers HCS and labels to sub-RFCs that do not exist yet,
 while its examples still show them as built-in keyword traits in the
 "recommended" tier. The shapes here follow those examples
 (`examples/plate.json` and `collection.json` of the revision repository) and may change again

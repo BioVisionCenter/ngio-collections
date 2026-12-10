@@ -6,13 +6,13 @@
 > RFC-8 is in flux; this implementation targets a *proposed revision* and is
 > not complete. Design and API are expected to change significantly.
 
-## Spec version targeted: RFC-8 revision 2 (Fall 2026 proposal)
+## Spec version targeted: RFC-8 v2 (`v2-2026-11`)
 
-This package implements the **revision-2 proposal** for
+This package implements **version 2** of
 [RFC-8](https://ngff.openmicroscopy.org/rfc/8/) (OME-Zarr collections and
-extensibility), not the text as published. The reference is `upstream/rfc8.md`
-in [ngff-rfc8-revisions](https://github.com/lorenzocerrone/ngff-rfc8-revisions) at commit
-`a19d460` ("Remove singlescale node"). In short:
+extensibility) as published at
+[v2-2026-11](https://ngff.openmicroscopy.org/rfc/8/versions/v2-2026-11/index.html).
+In short:
 
 - the `ome` payload is the root node itself next to the document keys:
   `{version: "0.9dev4", extensionManifest?, type, id, ...}`;
@@ -23,7 +23,9 @@ in [ngff-rfc8-revisions](https://github.com/lorenzocerrone/ngff-rfc8-revisions) 
   with `schemas` a non-empty list of `{type: jsonschema | linkml, url}`;
 - **ids are required strings** matching `^[a-zA-Z0-9_.-]+$`; `new_id()` mints a
   UUIDv7 when the caller does not pick one; names are optional and free-form;
-- references are typed, `{type, ref, path?}`; paths are `{type, format, href}`;
+- a reference is `{type, ref, path?}`, or a bare id string where the field
+  determines the type (the `input` / `output` of a transformation) and the
+  target is in the same document; paths are `{type, format, href}`;
 - a **multiscale** is a leaf node with `coordinateSystems`,
   `coordinateTransformations` and `data`, one
   `{type: "array", name?, path, downsamplingTransformations?}` object per
@@ -31,7 +33,8 @@ in [ngff-rfc8-revisions](https://github.com/lorenzocerrone/ngff-rfc8-revisions) 
   `id`. Every array but the first carries `downsamplingTransformations` (a
   `scale`, optionally followed by a `translation`) relative to the first. The
   node-level transformations map the array space of the first array into one
-  of the node's coordinate systems;
+  of the node's coordinate systems: `input` is the multiscale's own id and
+  `output` the system's, both written as bare strings;
 - in a collection a multiscale is either **inlined** (its `data` written in
   place) or an **entry with a `path`** to the image's own document. Traits on
   such an entry override the image's own traits per type. The entry and the
@@ -168,22 +171,17 @@ a bug worth reporting rather than a reason to deep-import.
 
 ## Deviations and experimental extensions
 
-- **Multiscale transformations reference the multiscale itself, as a typed
-  reference.** Array objects have no `id` (the review of
-  [ngff-rfc8-revisions#43](https://github.com/ome/ngff-rfc8-revisions/pull/43)
-  removed it on purpose), so the input of a multiscale's
-  `coordinateTransformations` is the implicit array space of its
-  highest-resolution array. The revision's newest example writes that as the
-  multiscale's own id in a bare string; this package keeps typed references
-  everywhere and writes `{type: "multiscale", ref: <the node's id>}`, with a
-  `{type: "coordinate_system", ref}` output. Bare-string `input` / `output`
-  values are not read. The `multiscale_transformations_wellformed` validator
-  enforces this shape, that the output is a system the node declares, and that
-  all transformations share it.
-- **The physical reference is always the highest-resolution array.** A
-  consequence of the above: calibration cannot be attached to another level.
-  The first entry of `data` is taken as the highest resolution; the revision
-  does not say how to identify it.
+- **The first entry of `data` is the highest-resolution array.** A
+  multiscale's transformations start from the array space of its
+  highest-resolution array, and the text does not say how to identify it or
+  order `data`.
+- **An array's `path` is required.** The text lists it as optional without
+  saying what an array without one means.
+- **Two traits of one type on a node are rejected.** The text leaves
+  exclusivity to each trait's specification.
+- **No path sandbox.** The text asks implementations not to follow paths that
+  escape a defined root without user consent; paths are resolved wherever they
+  point.
 - **Not in sync with `rfc8_model`.** The pydantic draft in `ngff-rfc8-models`
   still has the earlier layout (`ome.root`, `arrays` of `singlescale`,
   snake_case keys), so documents do not round-trip with it until it follows
@@ -233,31 +231,28 @@ Points this implementation surfaced, for the revision's authors:
 - The revision's examples put an informational `name` inside references
   (`{type, ref, name, path?}`) while its schema table says a reference MUST NOT
   carry other fields; `ReferenceObj` follows the table and rejects `name`.
-- Leftovers of the `singlescale` removal (PR #43): the `Declaration` section
-  still lists `data` entries and `"array"` as declarations with an `id`; the
-  context table still asks for `{type: "array", ref}` as the input of a
-  multiscale transformation; and the inlined-multiscale example still gives
-  its array an `id` and points the transformation at it.
-- The multiscale examples use bare strings for `input` / `output` where the
-  `Coordinate Transformation` interface requires typed references. If plain
-  ids stay allowed inside one document, the text should say so and say what a
-  multiscale's own id means as an `input`.
 - With the implicit input, the physical transformation can only start from the
   highest-resolution array, and the text does not say how that array is
   identified (first in `data`, or the one without downsampling).
-- `coordinateTransformations` is required on a multiscale, but the
-  single-level example omits it, and an image whose pixel size is unknown
-  still has to write one.
-- Key casing is mixed. Besides the camelCase / snake_case split that a later
-  RFC is meant to settle, the text still has `must_understand` in one example
-  and `extension_manifest` in the JSON-LD paragraph.
+- `coordinateSystems` and `coordinateTransformations` are required on a
+  multiscale with no exception for the `path` form, but entries with a `path`
+  never carry them, the single-level example omits the transformations, and
+  an image whose pixel size is unknown still has to write one.
+- "Each file MUST carry its own manifest" and "non-root nodes MUST NOT have
+  `extensionManifest`" pull against each other for an inlined node that uses
+  an extension.
+- "Arbitrary user or implementation metadata may be added to collections or
+  nodes" sits next to "everything beyond the node fields is a trait"; this
+  package follows the second.
+- Key casing is mixed (a later RFC is meant to settle it), and the JSON-LD
+  paragraph still writes `extension_manifest`.
+- The `OMEROPath` example has no `format`, which the `Path` interface
+  requires; the text does not say whether custom path types follow it.
 - Without any free-form field, scratch metadata needs a URI trait and a
   manifest entry; one built-in opaque trait would absorb that.
 - When an entry in a collection and the document it points at both carry
   traits or a `name`, precedence is unspecified (here the declaring entry
   wins; issue #8). The same holds for their ids (issue #18).
-- A collection entry needs an `id` like any node, but the `OMEROPath` and grid
-  gallery examples write entries without one.
 - Trait rules (which node types a trait applies to, exclusivity, child
   constraints) have no machine-readable home; they live in validator code
   here. The revision lists this as future work.

@@ -248,6 +248,27 @@ def test_nested_version_may_repeat_but_not_contradict_the_document() -> None:
         build(entry.url, {entry.url: entry}, inline=False)
 
 
+def test_nested_node_may_not_carry_a_manifest_or_an_empty_name() -> None:
+    def doc(**extra: object) -> Document:
+        child = {"type": "collection", "id": mk(2), "nodes": [], **extra}
+        ome = {
+            "version": "0.9dev4",
+            "type": "collection",
+            "id": mk(1),
+            "nodes": [child],
+        }
+        return Document.from_content(f"{DATA}/c.json", {"ome": ome})
+
+    for extra, match in (
+        ({"extensionManifest": []}, "extensionManifest"),
+        ({"name": ""}, "name"),
+        ({"name": 3}, "name"),
+    ):
+        entry = doc(**extra)
+        with pytest.raises(ValueError, match=match):
+            build(entry.url, {entry.url: entry}, inline=False)
+
+
 def test_multiscale_entry_is_inlined_or_external_never_both() -> None:
     both = {
         "type": "multiscale",
@@ -407,10 +428,7 @@ async def test_revision_collection_resolves(revision_store) -> None:
     raw, nuclei, remote = (c.record(k) for k in c.children_ids(ROOT))
     assert not raw.is_external and raw.traits[RENDER]["contrast_limits"] == [0, 1500]
     assert [a["path"]["href"] for a in raw.fields["data"]] == ["./s0", "./s1"]
-    assert raw.fields["coordinateTransformations"][0]["input"] == {
-        "type": "multiscale",
-        "ref": raw.id,
-    }
+    assert raw.fields["coordinateTransformations"][0]["input"] == raw.id
     assert not nuclei.is_external and "labels" in nuclei.traits
     assert (
         remote.is_external and remote.path is not None and remote.path.format == "http"

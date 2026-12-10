@@ -3,9 +3,10 @@
 RFC-8 defers transform details to RFC-5 (still moving), so the layer stays
 forward-compatible: unknown fields round-trip via `BaseObj`'s `extra="allow"`,
 and unknown `type` values fall back to `CustomTransformation` instead of
-raising. `input` / `output` are RFC-8 revision 2 typed references
-(`{type, ref, path?}`): a scale transform maps `{type: "scale", ref: <scale>}`
-onto `{type: "coordinate_system", ref: <system>}`.
+raising. `input` / `output` are RFC-8 v2 references: the id of a declaration
+of the same document as a bare string (the form the text recommends where the
+field determines the type), or a typed `{type, ref, path?}` object, which a
+reference into another document must be.
 
 `CoordinateTransformation` is an *open* discriminated union (tagged on `type`).
 It is a typing alias, not a class: construct a concrete type
@@ -19,7 +20,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Discriminator, Tag
 
-from ngio_collections.models._config import BaseObj
+from ngio_collections.models._config import BaseObj, IdStr
 from ngio_collections.models._references import ReferenceObj
 
 
@@ -27,12 +28,13 @@ class _TransformationBase(BaseObj):
     """Fields shared by every transformation.
 
     `input` / `output` are optional because transforms wrapped inside
-    `sequence` / `bijection` / `byDimension` omit them.
+    `sequence` / `bijection` / `byDimension` omit them. Each is a bare id
+    string (same document) or a typed reference object.
     """
 
     name: str | None = None
-    input: ReferenceObj | None = None
-    output: ReferenceObj | None = None
+    input: ReferenceObj | IdStr | None = None
+    output: ReferenceObj | IdStr | None = None
 
 
 class IdentityTransformation(_TransformationBase):

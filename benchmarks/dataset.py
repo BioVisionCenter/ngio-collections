@@ -1,6 +1,6 @@
 """Builds the benchmark dataset and writes it to disk at a chosen sharding.
 
-The dataset mirrors a realistic RFC-8 revision-2 HCS collection:
+The dataset mirrors a realistic RFC-8 v2 HCS collection:
 
     root -> 20 plates (plate trait) -> 240 wells/plate (well trait) -> n scenes/well
 

@@ -54,7 +54,7 @@ def main() -> None:
                 input=ngc.ReferenceObj(
                     type="coordinate_system", ref=cs, path=ngc.ZarrPath(href=href)
                 ),
-                output=ngc.ReferenceObj(type="coordinate_system", ref=uid(8)),
+                output=uid(8),
             )
             for cs, href, dx in (
                 (system_id(9), "./A/1/0", 0),

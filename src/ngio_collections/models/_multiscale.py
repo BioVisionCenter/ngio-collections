@@ -1,6 +1,6 @@
 """Multiscale node fields: coordinate systems, transformations and arrays.
 
-The layout follows RFC-8 revision 2 ("`Multiscale` node" and "`Array` object").
+The layout follows RFC-8 v2 ("`Multiscale` node" and "`Array` object").
 A `multiscale` is a leaf node that carries three fields directly on the node,
 not in a trait:
 
@@ -8,10 +8,9 @@ not in a trait:
   RFC-5 axes).
 - `coordinateTransformations`: the transformations from the multiscale's array
   space (that of its highest-resolution array) into those systems. Array
-  objects have no id, so `input` references the multiscale itself,
-  `{type: "multiscale", ref: <the node's id>}`; `output` is a
-  `{type: "coordinate_system", ref}` reference to one of the node's systems,
-  the same one for every transformation.
+  objects have no id, so `input` references the multiscale itself and
+  `output` one of the node's systems, the same one for every transformation.
+  Both are bare id strings (or the typed `{type, ref}` form).
 - `data`: one `array` object per resolution level, finest first. Array objects
   are not nodes and are not declarations: they carry no `id` and cannot be
   referenced. An array is located by its `path` (relative to the multiscale
@@ -30,7 +29,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import Discriminator, Field, Tag, model_validator
+from pydantic import ConfigDict, Discriminator, Field, Tag, model_validator
 
 from ngio_collections.models._config import BaseObj, IdStr, wire
 from ngio_collections.models._multiscale_keys import (
@@ -64,14 +63,25 @@ class CoordinateSystem(BaseObj):
 
 
 class ScaleDownsampling(BaseObj):
-    """A per-axis downsampling factor relative to the full-resolution array."""
+    """A per-axis downsampling factor relative to the full-resolution array.
+
+    Closed: a downsampling transformation carries no other field (no `input`
+    or `output`).
+    """
+
+    model_config = ConfigDict(extra="forbid")
 
     type: Literal["scale"] = "scale"
     scale: list[float]
 
 
 class TranslationDownsampling(BaseObj):
-    """A per-axis offset (in full-resolution array units) of a downsampled array."""
+    """A per-axis offset (in full-resolution array units) of a downsampled array.
+
+    Closed, like `ScaleDownsampling`.
+    """
+
+    model_config = ConfigDict(extra="forbid")
 
     type: Literal["translation"] = "translation"
     translation: list[float]

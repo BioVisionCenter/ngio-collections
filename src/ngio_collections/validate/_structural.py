@@ -1,4 +1,4 @@
-"""CORE structural validators: the rules RFC-8 revision 2 states for every node.
+"""CORE structural validators: the rules RFC-8 v2 states for every node.
 
 Each check reads the focus node, at most its parent / children, and the
 index lookups its own references need, so one node costs O(neighbourhood):
@@ -8,9 +8,9 @@ index lookups its own references need, so one node costs O(neighbourhood):
 - `ids_unique_in_document`: no id is used twice among the nodes and
   declarations of one document (upstream "`Declaration` interface").
 - `known_types`: node and trait types are keywords the revision names or URIs.
-- `node_fields_allowed`: a collection has no node fields; a multiscale has only
-  `coordinateSystems`, `coordinateTransformations` and `data`. No `attributes`
-  bag survives.
+- `node_fields_allowed`: a collection has no node fields and carries `nodes`
+  or `path`; a multiscale has only `coordinateSystems`,
+  `coordinateTransformations` and `data`. No `attributes` bag survives.
 - `multiscale_is_complete`: a multiscale carries `coordinateSystems`,
   `coordinateTransformations` and `data`, with at least one coordinate system
   and one array, each well-formed; every array but the first carries
@@ -18,9 +18,10 @@ index lookups its own references need, so one node costs O(neighbourhood):
 - `multiscale_transformations_wellformed`: a multiscale's
   `coordinateTransformations` go from the multiscale itself (its array space)
   to one coordinate system it declares.
-- `references_resolve`: a same-document `{type, ref}` points at a declaration of
-  that type (upstream "`Reference` interface"). References carrying a `path`
-  are not checked here.
+- `references_resolve`: a same-document reference (a `{type, ref}` object, or a
+  bare id in a transformation's `input` / `output`) points at a declaration of
+  its type (upstream "`Reference` interface"). References carrying a `path`
+  are not resolved here.
 - `extension_types_declared`: every URI type (node, trait or path type) is
   covered by the document's `extensionManifest` (upstream "Extension manifest").
 - `manifest_well_formed`: at each document root, the manifest parses, its ids
@@ -66,7 +67,7 @@ if TYPE_CHECKING:
     from ngio_collections.api._node import Node
 
 NODE_TYPES = frozenset({"collection", "multiscale"})
-"""Keyword node types RFC-8 revision 2 defines."""
+"""Keyword node types RFC-8 v2 defines."""
 
 
 def id_is_valid(node: Node) -> None:
@@ -147,14 +148,20 @@ def node_fields_allowed(node: Node) -> None:
     """Built-in node types carry only the fields the revision gives them."""
     if "attributes" in node.fields:
         raise ValidationError(
-            "node carries an `attributes` bag; RFC-8 revision 2 replaced it with "
-            "typed `traits`"
+            "node carries an `attributes` bag; RFC-8 v2 replaced it with typed `traits`"
         )
     if node.type == "collection" and node.fields:
         raise ValidationError(
             f"collection carries unexpected fields {sorted(node.fields)}; "
             "a collection has only `nodes`, `path` and `traits`"
         )
+    if (
+        node.type == "collection"
+        and node.record.children is None
+        and node.record.path is None
+        and node.record.edge is None
+    ):
+        raise ValidationError("collection carries neither `nodes` nor `path`")
     if node.type == "multiscale":
         extra = set(node.fields) - MULTISCALE_FIELDS
         if extra:
@@ -187,7 +194,14 @@ def multiscale_is_complete(node: Node) -> None:
 
 
 def _local_ref(value: object, kind: str) -> str | None:
-    """Return the `ref` of a same-document `{type: kind, ref}` reference, else `None`."""
+    """Return the id a same-document reference of type `kind` names, else `None`.
+
+    A bare string is such a reference when the field holding it determines the
+    type (the caller's `kind`); the object form is `{type: kind, ref}` without
+    a `path`.
+    """
+    if isinstance(value, str):
+        return value
     if not isinstance(value, Mapping) or value.get("type") != kind:
         return None
     ref = value.get("ref")
@@ -198,12 +212,13 @@ def multiscale_transformations_wellformed(node: Node) -> None:
     """A multiscale's transformations map its array space into one of its systems.
 
     Array objects have no id, so every `input` must be a same-document
-    reference to the multiscale itself (`{type: "multiscale", ref: <its id>}`),
-    standing for the array space of its highest-resolution array. In a resolved
-    view the id is the one the multiscale's own document gives it, which may
-    differ from the id of its entry in the collection. Every
-    `output` must be a same-document `coordinate_system` reference to a system
-    the multiscale declares, and all outputs must name the same one.
+    reference to the multiscale itself, standing for the array space of its
+    highest-resolution array. In a resolved view the id is the one the
+    multiscale's own document gives it, which may differ from the id of its
+    entry in the collection. Every `output` must be a same-document
+    `coordinate_system` reference to a system the multiscale declares, and all
+    outputs must name the same one. Both are read as a bare id string (the
+    form the text recommends) or as a typed `{type, ref}` object.
     """
     if node.type != "multiscale" or node.is_external:
         return
@@ -221,7 +236,7 @@ def multiscale_transformations_wellformed(node: Node) -> None:
         if _local_ref(source, "multiscale") != own_id:
             raise ValidationError(
                 "multiscale transformation input must reference the multiscale "
-                f"itself ({{type: 'multiscale', ref: {own_id!r}}}), got {source!r}"
+                f"itself ({own_id!r}), got {source!r}"
             )
         target_id = _local_ref(target, "coordinate_system")
         if target_id is None or target_id not in system_ids:
@@ -249,25 +264,62 @@ def _walk_references(value: object) -> Iterator[Mapping[str, JSONValue]]:
             yield from _walk_references(item)
 
 
-def _same_document_refs(node: Node) -> Iterator[Mapping[str, JSONValue]]:
-    """Yield the node's references that carry no `path` (same-document ones)."""
+def _transformation_ends(node: Node) -> Iterator[tuple[object, str]]:
+    """Yield each `input` / `output` value with the type its field determines.
+
+    In a multiscale's `coordinateTransformations` the `input` is a `multiscale`
+    reference and the `output` a `coordinate_system` one; in a `scene` trait
+    both are `coordinate_system` references.
+    """
+    sources: list[tuple[object, str]] = []
+    if node.type == "multiscale":
+        sources.append(
+            (node.record.fields.get(COORDINATE_TRANSFORMATIONS_KEY), "multiscale")
+        )
+    scene = node.record.traits.get("scene")
+    if isinstance(scene, Mapping):
+        sources.append((scene.get(COORDINATE_TRANSFORMATIONS_KEY), "coordinate_system"))
+    for transforms, input_kind in sources:
+        if not isinstance(transforms, list):
+            continue
+        for transform in transforms:
+            if isinstance(transform, Mapping):
+                yield transform.get("input"), input_kind
+                yield transform.get("output"), "coordinate_system"
+
+
+def _same_document_refs(node: Node) -> Iterator[tuple[str, str]]:
+    """Yield `(id, type)` for the node's references into its own document.
+
+    Those are the `{type, ref}` objects that carry no `path`, and the bare-string
+    `input` / `output` of its transformations, typed by the field holding them.
+    """
     for container in (node.record.fields, node.record.traits):
         for ref in _walk_references(dict(container)):
             if ref.get("path") is None:
-                yield ref
+                yield str(ref["ref"]), str(ref["type"])
+    for value, kind in _transformation_ends(node):
+        if isinstance(value, str):
+            yield value, kind
 
 
 def references_resolve(node: Node) -> None:
-    """Every same-document `{type, ref}` names a declaration of that type.
+    """Every same-document reference names a declaration of its type.
 
-    Node references are looked up in the id index, other declarations (arrays,
-    coordinate systems, acquisitions) in the declaration index of the tree the
-    node belongs to. References carrying a `path` locate another document and
-    are not checked here.
+    A reference is a `{type, ref}` object or, in the `input` / `output` of a
+    transformation, a bare id string whose type the field determines. Node
+    references are looked up in the id index, other declarations (coordinate
+    systems, acquisitions) in the declaration index of the tree the node
+    belongs to. References carrying a `path` locate another document and are
+    not resolved here; the type the field requires is still checked.
     """
     tree = node.tree
-    for ref in _same_document_refs(node):
-        target, kind = str(ref["ref"]), str(ref["type"])
+    for value, kind in _transformation_ends(node):
+        if isinstance(value, Mapping) and value.get("type") != kind:
+            raise ValidationError(
+                f"transformation reference must be of type {kind!r}, got {value!r}"
+            )
+    for target, kind in _same_document_refs(node):
         if any(tree.record(k).type == kind for k in tree.find(target)):
             continue
         found = False
@@ -278,7 +330,7 @@ def references_resolve(node: Node) -> None:
                 break
         if not found:
             raise ValidationError(
-                f"reference {{type: {kind!r}, ref: {target!r}}} does not resolve to a "
+                f"reference {target!r} of type {kind!r} does not resolve to a "
                 f"{kind} declared in this document"
             )
 

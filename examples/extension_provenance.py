@@ -1,6 +1,6 @@
 """The smallest extension: one metadata trait on a collection entry.
 
-RFC-8 revision 2 identifies extension types by URI and requires every extension
+RFC-8 v2 identifies extension types by URI and requires every extension
 a document uses to be listed in its `extensionManifest`. The Fractal
 *provenance* trait (see `_extensions.py`) records which task produced a node
 and from which inputs. Three things to see:

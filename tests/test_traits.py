@@ -150,9 +150,20 @@ def test_multiscale_fields_validate_the_raw_fixture() -> None:
     )
     (tf,) = fields.coordinate_transformations
     assert isinstance(tf, ngc.ScaleTransformation) and tf.scale == [1, 0.5, 0.1, 0.1]
-    assert tf.input is not None
-    assert tf.input.type == "multiscale" and tf.input.ref == ome["id"]
-    assert tf.output is not None and tf.output.ref == mk(0x20)
+    # same-document references are bare id strings; the object form reads too
+    assert tf.input == ome["id"] and tf.output == mk(0x20)
+    assert tf.model_dump(mode="json", exclude_none=True)["input"] == ome["id"]
+    typed = ngc.ScaleTransformation.model_validate(
+        {
+            "type": "scale",
+            "scale": [1.0],
+            "input": {"type": "multiscale", "ref": ome["id"]},
+            "output": mk(0x20),
+        }
+    )
+    assert typed.input == ngc.ReferenceObj(type="multiscale", ref=ome["id"])
+    with pytest.raises(ValidationError):  # a string reference is still an id
+        ngc.ScaleTransformation.model_validate({"type": "scale", "input": "not an id"})
     # the wire form keeps the camelCase spelling of the downsampling key
     assert ngc.DOWNSAMPLING_KEY in s1.model_dump(mode="json")
 
@@ -183,6 +194,7 @@ def test_multiscale_array_shapes() -> None:
         ],
         [{"type": "scale", "scale": [1.0]}, {"type": "scale", "scale": [2.0]}],
         [{"type": "affine", "affine": []}],
+        [{"type": "scale", "scale": [2.0], "input": "a"}],  # no other fields
     ):
         with pytest.raises(ValidationError):
             ngc.MultiscaleArray.model_validate(

@@ -1,4 +1,4 @@
-"""Trait model base classes (RFC-8 revision 2, "Traits").
+"""Trait model base classes (RFC-8 v2, "Traits").
 
 A trait is a typed object a node opts into; `traits` is a list of them and each
 carries its own `type` (a keyword for built-in traits, a URI for extension

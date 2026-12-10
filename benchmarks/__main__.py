@@ -119,7 +119,7 @@ def main() -> None:
     reused = not setup_results
 
     print()
-    print("ngio-collections benchmark (RFC-8 revision 2)")
+    print("ngio-collections benchmark (RFC-8 v2)")
     print(f"  shard level : {args.shard}")
     print(f"  target      : {args.target:,}")
     print(f"  total nodes : {total_nodes:,}")

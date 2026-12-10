@@ -33,14 +33,8 @@
             0.1,
             0.1
           ],
-          "input": {
-            "type": "multiscale",
-            "ref": "0192f3a0-7c1e-7b00-9c22-000000000009"
-          },
-          "output": {
-            "type": "coordinate_system",
-            "ref": "0192f3a0-7c1e-7b00-9c22-000000000022"
-          }
+          "input": "0192f3a0-7c1e-7b00-9c22-000000000009",
+          "output": "0192f3a0-7c1e-7b00-9c22-000000000022"
         }
       ],
       "data": [

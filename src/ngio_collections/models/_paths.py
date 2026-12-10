@@ -6,7 +6,7 @@ package relies on: :func:`resolve` and :func:`relativize` are inverses keyed off
 the *same* base URL (a document's ``url``), so a path written relative round-trips
 to the same absolute URL when read.
 
-**Formats.** RFC-8 revision 2 makes ``format`` explicit — ``relative``,
+**Formats.** RFC-8 v2 makes ``format`` explicit — ``relative``,
 ``absolute`` or ``http`` — and forbids readers from inferring it from the string.
 The revision also makes only ``relative`` a *core* format and defers the other two
 to a sub-RFC. **This package deliberately deviates from that**: all three formats
@@ -53,7 +53,7 @@ ALL_FORMATS: frozenset[str] = frozenset({"relative", "absolute", "http"})
 """Every format this package resolves (the documented deviation from the spec)."""
 
 CORE_FORMATS: frozenset[str] = frozenset({"relative"})
-"""The only format RFC-8 revision 2 makes core; opt in for strict conformance."""
+"""The only format RFC-8 v2 makes core; opt in for strict conformance."""
 
 
 class UnsupportedPathFormatError(ValueError):

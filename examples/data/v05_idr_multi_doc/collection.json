@@ -1,0 +1,191 @@
+{
+  "ome": {
+    "version": "0.9dev4",
+    "type": "collection",
+    "id": "idr_images",
+    "name": "idr_images",
+    "nodes": [
+      {
+        "type": "multiscale",
+        "id": "ExpD_chicken_embryo_MIP.ome",
+        "name": "ExpD_chicken_embryo_MIP.ome",
+        "path": {
+          "type": "zarr",
+          "format": "relative",
+          "href": "./ExpD_chicken_embryo_MIP.ome.zarr"
+        }
+      },
+      {
+        "type": "multiscale",
+        "id": "ExpA_VIP_ASLM_on",
+        "name": "ExpA_VIP_ASLM_on",
+        "path": {
+          "type": "zarr",
+          "format": "relative",
+          "href": "./ExpA_VIP_ASLM_on.zarr"
+        }
+      },
+      {
+        "type": "multiscale",
+        "id": "6001240_labels",
+        "name": "6001240_labels",
+        "path": {
+          "type": "zarr",
+          "format": "relative",
+          "href": "./6001240_labels.zarr"
+        }
+      },
+      {
+        "type": "multiscale",
+        "id": "IMG_1033-1112_Asterella_gracilis_Mannia_gracilis_stature.ome",
+        "name": "IMG_1033-1112_Asterella_gracilis_Mannia_gracilis_stature.ome",
+        "path": {
+          "type": "zarr",
+          "format": "relative",
+          "href": "./IMG_1033-1112_Asterella_gracilis_Mannia_gracilis_stature.ome.zarr"
+        }
+      },
+      {
+        "type": "collection",
+        "id": "4_bf2raw",
+        "name": "4_bf2raw",
+        "nodes": [
+          {
+            "type": "multiscale",
+            "id": "180712_H2B_22ss_Courtney1_20180712-163837_p00_c00_preview_0",
+            "name": "180712_H2B_22ss_Courtney1_20180712-163837_p00_c00_preview_0",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./180712_H2B_22ss_Courtney1_20180712-163837_p00_c00_preview/0.zarr"
+            }
+          }
+        ]
+      },
+      {
+        "type": "collection",
+        "id": "5_bf2raw",
+        "name": "5_bf2raw",
+        "nodes": [
+          {
+            "type": "multiscale",
+            "id": "3.66.9-6.141020_15-41-29.00.ome_0",
+            "name": "3.66.9-6.141020_15-41-29.00.ome_0",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./3.66.9-6.141020_15-41-29.00.ome/0.zarr"
+            }
+          }
+        ]
+      },
+      {
+        "type": "multiscale",
+        "id": "9822152",
+        "name": "9822152",
+        "path": {
+          "type": "zarr",
+          "format": "relative",
+          "href": "./9822152.zarr"
+        }
+      },
+      {
+        "type": "collection",
+        "id": "7_bf2raw",
+        "name": "7_bf2raw",
+        "nodes": [
+          {
+            "type": "multiscale",
+            "id": "BR00109990_C2_0",
+            "name": "BR00109990_C2_0",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./BR00109990_C2/0.zarr"
+            }
+          },
+          {
+            "type": "multiscale",
+            "id": "BR00109990_C2_1",
+            "name": "BR00109990_C2_1",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./BR00109990_C2/1.zarr"
+            }
+          },
+          {
+            "type": "multiscale",
+            "id": "BR00109990_C2_2",
+            "name": "BR00109990_C2_2",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./BR00109990_C2/2.zarr"
+            }
+          },
+          {
+            "type": "multiscale",
+            "id": "BR00109990_C2_3",
+            "name": "BR00109990_C2_3",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./BR00109990_C2/3.zarr"
+            }
+          },
+          {
+            "type": "multiscale",
+            "id": "BR00109990_C2_4",
+            "name": "BR00109990_C2_4",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./BR00109990_C2/4.zarr"
+            }
+          },
+          {
+            "type": "multiscale",
+            "id": "BR00109990_C2_5",
+            "name": "BR00109990_C2_5",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./BR00109990_C2/5.zarr"
+            }
+          },
+          {
+            "type": "multiscale",
+            "id": "BR00109990_C2_6",
+            "name": "BR00109990_C2_6",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./BR00109990_C2/6.zarr"
+            }
+          },
+          {
+            "type": "multiscale",
+            "id": "BR00109990_C2_7",
+            "name": "BR00109990_C2_7",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./BR00109990_C2/7.zarr"
+            }
+          },
+          {
+            "type": "multiscale",
+            "id": "BR00109990_C2_8",
+            "name": "BR00109990_C2_8",
+            "path": {
+              "type": "zarr",
+              "format": "relative",
+              "href": "./BR00109990_C2/8.zarr"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

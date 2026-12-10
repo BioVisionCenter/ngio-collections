@@ -479,10 +479,13 @@ def new_node(
     document actually exists.
 
     Raises:
-        ValueError: If `id` is not a valid id, or `children` are given with `path`.
+        ValueError: If `id` is not a valid id, `name` is an empty string, or
+            `children` are given with `path`.
     """
     if children and path is not None:
         raise ValueError("an external node is a leaf; it cannot take children")
+    if name is not None and not name:
+        raise ValueError("node name must be a non-empty string when given")
     node_id = new_id() if id is None else id
     if not is_id(node_id):
         raise ValueError(
@@ -531,8 +534,9 @@ def new_multiscale(
 
     They are stored under the wire keys `coordinateSystems` and `data`.
     `coordinate_transformations` (wire key `coordinateTransformations`) map the
-    multiscale's array space into a declared system; their `input` references
-    the multiscale itself, so pass `id` explicitly to build them. The result is
+    multiscale's array space into a declared system; their `input` is the
+    multiscale's own id and their `output` the id of one of its systems, both
+    as bare strings, so pass `id` explicitly to build them. The result is
     the root of an image document: `create()` it,
     then attach the returned stub to a collection with `add_external`. Models
     are dumped and mappings stored verbatim; nothing is validated here (run
@@ -679,7 +683,7 @@ def register_node_type(
 
     Raises:
         ValueError: If `node_type` is neither a built-in keyword nor a URI;
-            prefixed names such as `myorg:table` are not valid in revision 2.
+            prefixed names such as `myorg:table` are not valid in RFC-8 v2.
     """
     if node_type not in BUILTIN_NODE_TYPES and not is_extension_type(node_type):
         raise ValueError(

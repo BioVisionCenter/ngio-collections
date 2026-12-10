@@ -43,8 +43,8 @@ def to_physical(n: int, ndim: int) -> dict:
     return {
         "type": "scale",
         "scale": [0.5] * ndim,
-        "input": {"type": "multiscale", "ref": mk(n)},
-        "output": {"type": "coordinate_system", "ref": cs_id(n)},
+        "input": mk(n),
+        "output": cs_id(n),
     }
 
 

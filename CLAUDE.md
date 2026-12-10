@@ -3,10 +3,11 @@
 Python library for RFC-8 OME-Zarr collection metadata. Async-first; local-only
 plus a read-only `HttpStore`; `FsspecStore` is a skeleton.
 
-Targets **RFC-8 revision 2**: `upstream/rfc8.md` of
-`lorenzocerrone/ngff-rfc8-revisions` at `a19d460` ("Remove singlescale node").
-Typed `traits` (no `attributes`), `{type, ref, path?}` references and
-`{type, format, href}` paths. The upstream text is the reference; the
+Targets **RFC-8 v2** (`v2-2026-11`):
+<https://ngff.openmicroscopy.org/rfc/8/versions/v2-2026-11/index.html>.
+Typed `traits` (no `attributes`), references that are a bare id string or
+`{type, ref, path?}`, and `{type, format, href}` paths. The published text is
+the reference; the
 `rfc8_model` pydantic draft (`../ngff-rfc8-models`) is behind it and documents
 do not round-trip with it for now.
 - envelope: the `ome` payload is the root node plus the document keys
@@ -26,10 +27,11 @@ do not round-trip with it for now.
   (settled in the review of `ome/ngff-rfc8-revisions#43`). Only the first
   (highest-resolution) array may omit `downsamplingTransformations`, which is
   one `scale` optionally followed by one `translation`. A multiscale
-  transformation's `input` is the multiscale itself, written as the typed
-  reference `{type: "multiscale", ref: <own id>}` (upstream examples use a
-  bare id string; bare strings are not read), and its `output` is one of the
-  node's coordinate systems (`multiscale_transformations_wellformed`).
+  transformation's `input` is the multiscale itself and its `output` is one of
+  the node's coordinate systems (`multiscale_transformations_wellformed`).
+  Same-document `input` / `output` are written as bare id strings (the text's
+  SHOULD); the typed `{type, ref}` form is read too, and a reference into
+  another document is always an object with a `path`.
 Manifest entries carry `mustUnderstand`; `register_extension` is what marks an
 extension as understood (`must_understand_supported` validator).
 In a collection a multiscale is inlined (`add`) or an entry with a `path`

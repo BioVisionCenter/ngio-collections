@@ -1,6 +1,6 @@
 """The typed `ReferenceObj` pointer (`{type, ref, path?}`).
 
-RFC-8 revision 2 separates *declarations* (`{type, id, ...}`) from
+RFC-8 v2 separates *declarations* (`{type, id, ...}`) from
 *references* (`{type, ref, path?}`): a reference names the kind of its target,
 carries the target's id under `ref` (never `id`, so the two can always be told
 apart) and optionally a `path` to the document that declares the target. A

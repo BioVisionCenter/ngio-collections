@@ -49,7 +49,7 @@ from ngio_collections.models._paths import (
     meta_url,
 )
 from ngio_collections.models._multiscale_keys import DATA_KEY
-from ngio_collections.resolve._document import Document
+from ngio_collections.resolve._document import MANIFEST_KEY, Document
 
 OnError = Literal["skip", "raise"]
 
@@ -152,16 +152,23 @@ class _Builder:
         field) but not contradict it.
 
         Raises:
-            ValueError: If the dict has no `id`, carries both `path` and its
-                content (`nodes`, or `data` on a multiscale), declares a
-                `version` other than its document's, or its traits are
-                malformed (not objects with a string `type`, or two traits of
-                one type).
+            ValueError: If the dict has no `id`, has a `name` that is not a
+                non-empty string, carries both `path` and its content
+                (`nodes`, or `data` on a multiscale), declares a `version`
+                other than its document's, carries an `extensionManifest`
+                without being the root, or its traits are malformed (not
+                objects with a string `type`, or two traits of one type).
         """
         node_id = node_dict.get("id")
         if not isinstance(node_id, str) or not node_id:
             raise ValueError(
                 f"node of type {node_dict.get('type')!r} in {origin_url!r} has no id"
+            )
+        name = node_dict.get("name")
+        if name is not None and (not isinstance(name, str) or not name):
+            raise ValueError(
+                f"node {node_id!r} in {origin_url!r} has a name that is not a "
+                f"non-empty string: {name!r}"
             )
         if "nodes" in node_dict and node_dict.get("path") is not None:
             raise ValueError(
@@ -183,11 +190,16 @@ class _Builder:
                 f"node {node_id!r} in {origin_url!r} declares version "
                 f"{own_version!r}, but its document is version {version!r}"
             )
+        if MANIFEST_KEY in node_dict:  # the root's was split off with the envelope
+            raise ValueError(
+                f"node {node_id!r} in {origin_url!r} carries `{MANIFEST_KEY}`; "
+                "only the root node of a document may"
+            )
         path = node_dict.get("path")
         return NodeRecord(
             type=node_dict["type"],
             id=node_id,
-            name=node_dict.get("name"),
+            name=name,
             traits=traits_from_list(node_dict.get("traits")),
             fields=_fields(node_dict),
             children=() if "nodes" in node_dict else None,

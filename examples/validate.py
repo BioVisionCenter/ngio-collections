@@ -4,7 +4,7 @@ A validator is a `Callable[[ngc.Node], None]` that raises `ngc.ValidationError`
 when a node fails its check. `ngc.validate(node, validators)` runs them over a
 node and its descendants and collects the failures. Three bundles ship:
 
-* `CORE_VALIDATORS`: the structural rules of RFC-8 revision 2 (valid ids, known
+* `CORE_VALIDATORS`: the structural rules of RFC-8 v2 (valid ids, known
   types, no `attributes` bag, complete multiscales, unique ids per document,
   same-document references resolve, extension types declared, among others);
 * `RECOMMENDED_VALIDATORS`: the provisional trait rules (well under plate,

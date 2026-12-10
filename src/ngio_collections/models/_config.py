@@ -2,7 +2,7 @@
 
 `BaseObj` is the frozen Pydantic base for non-node OME value objects (traits,
 declarations, transformations). Models serialize by field name unless a field
-declares a wire key with `wire(...)`: RFC-8 revision 2 spells some keys in
+declares a wire key with `wire(...)`: RFC-8 v2 spells some keys in
 camelCase (`coordinateSystems`, `coordinateTransformations`) and the Python
 attributes stay snake_case. On read, a field without a declared wire key accepts
 its snake_case name and the camelCase spelling of it. `IdStr` is the constrained

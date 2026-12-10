@@ -1,4 +1,4 @@
-"""Convert a remote OME-Zarr v0.5 plate (IDR) into local RFC-8 revision-2 documents.
+"""Convert a remote OME-Zarr v0.5 plate (IDR) into local RFC-8 v2 documents.
 
 Nothing is downloaded but metadata. For every image the converter writes a
 *local* multiscale `zarr.json` whose `data[*].path` are `format: "http"`
@@ -79,8 +79,8 @@ def convert_multiscale(image_url: str, ome: dict, name: str) -> ngc.Node:
         coordinate_transformations=[
             ngc.ScaleTransformation(
                 scale=full,
-                input=ngc.ReferenceObj(type="multiscale", ref=uid_for(image_url)),
-                output=ngc.ReferenceObj(type="coordinate_system", ref=cs_id),
+                input=uid_for(image_url),
+                output=cs_id,
             )
         ],
         arrays=arrays,

@@ -58,8 +58,8 @@ def image(
         coordinate_transformations=[
             ngc.ScaleTransformation(
                 scale=[1.0] * len(axes),
-                input=ngc.ReferenceObj(type="multiscale", ref=uid(n)),
-                output=ngc.ReferenceObj(type="coordinate_system", ref=system.id),
+                input=uid(n),
+                output=system.id,
             )
         ],
         arrays=arrays,

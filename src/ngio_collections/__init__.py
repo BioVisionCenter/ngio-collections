@@ -1,7 +1,7 @@
 """ngio_collections: functional, immutable OME-Zarr collection metadata.
 
-Targets RFC-8 **revision 2** (the Fall 2026 proposal): typed `traits` instead
-of free-form attributes, typed `{type, ref}` references, `{type, format, href}`
+Targets RFC-8 **v2** (`v2-2026-11`): typed `traits` instead of free-form
+attributes, references as a bare id or a typed `{type, ref}`, `{type, format, href}`
 paths and URI-typed extensions declared in a per-document `extensionManifest`.
 Ids are free-form strings (`ID_PATTERN`). A multiscale is a leaf node carrying
 `coordinateSystems` + `coordinateTransformations` + `data` (one id-less `array`

@@ -37,14 +37,8 @@
       ],
       "coordinateTransformations": [
         {
-          "input": {
-            "type": "multiscale",
-            "ref": "0192f3a0-7c1e-7b00-9c22-00000000000a"
-          },
-          "output": {
-            "type": "coordinate_system",
-            "ref": "0192f3a0-7c1e-7b00-9c22-00000000002a"
-          },
+          "input": "0192f3a0-7c1e-7b00-9c22-00000000000a",
+          "output": "0192f3a0-7c1e-7b00-9c22-00000000002a",
           "type": "scale",
           "scale": [
             1.0,

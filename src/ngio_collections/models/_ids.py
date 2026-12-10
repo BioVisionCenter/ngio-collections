@@ -1,6 +1,6 @@
 """Identifiers: free-form id strings for nodes and declarations, plus a minting helper.
 
-Ids follow the ID rules of RFC-8 revision 2: an `id` is any non-empty string of
+Ids follow the ID rules of RFC-8 v2: an `id` is any non-empty string of
 ASCII letters, digits, `-`, `_` and `.` (`ID_PATTERN`), so short readable ids
 (`raw`, `s0`, `well-A1`) and UUIDs are both valid. The revision recommends
 UUIDv7 and advises against encoding semantics in an id; `new_id()` mints a
